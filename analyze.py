@@ -1,4 +1,3 @@
-
 from pathlib import Path
 import warnings
 import pandas as pd
@@ -62,7 +61,6 @@ def load_data():
             f"В CSV отсутствуют обязательные столбцы: {missing_columns}"
         )
 
-    # Преобразование временных меток
     data["Timestamp"] = pd.to_datetime(
         data["Timestamp"],
         errors="raise",
@@ -79,7 +77,6 @@ def load_data():
         errors="coerce"
     )
 
-    # Применение установленного момента среза
     cutoff_utc = OBSERVATION_CUTOFF.tz_convert("UTC")
     data = data[data["Timestamp"] <= cutoff_utc].copy()
 
@@ -137,10 +134,8 @@ def calculate_working_hours(start, end):
     if end < start:
         return None
 
-    # Рабочий календарь задан в UTC+03:00
     local_tz = timezone(timedelta(hours=3))
 
-    # Приводим временные метки к местному времени
     if start.tzinfo is not None:
         start = start.tz_convert(local_tz)
 
@@ -278,7 +273,6 @@ def reconstruct_processes(data):
             group["EventType"] == "task_created"
         ]
 
-        # Фактически завершённые этапы процесса
         route = task_completed["ActivityName"].tolist()
 
         manager_events = task_completed[
